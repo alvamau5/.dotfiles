@@ -22,8 +22,9 @@ cleanup_polkit_rule() {
 setup_unattended_auth() {
     echo "Configuring authentication for unattended installation..."
 
-    # Create polkit rule
-    setup_polkit_nopasswd
+    # [WSL2] En WSL normalmente no hay polkit ni /etc/polkit-1/rules.d
+    # # Create polkit rule
+    # setup_polkit_nopasswd
 
     # Start a background loop to keep sudo active.
     # This loop is started directly, avoiding subshell issues.
@@ -35,7 +36,8 @@ setup_unattended_auth() {
 
     # Setup a trap to kill the background process and clean up the polkit rule on exit.
     # This now traps EXIT, INT (Ctrl+C), and TERM signals for more robust cleanup.
-    trap "echo -e '\nCleaning up authentication helpers...'; kill $KEEPALIVE_PID &>/dev/null; cleanup_polkit_rule" EXIT INT TERM
+    # [WSL2] Se quitó cleanup_polkit_rule de la trap (no se crea regla polkit)
+    trap "echo -e '\nCleaning up authentication helpers...'; kill $KEEPALIVE_PID &>/dev/null" EXIT INT TERM
 
     echo "Authentication configured. Sudo will stay active and no password dialogs will appear."
     echo
@@ -81,7 +83,7 @@ apply_git_config() {
 }
 
 install_catpuccin_themes() {
-    if [[ -d ~/.config/kitty/plugins/catppuccin ]];
+    if [[ -d ~/.config/kitty/plugins/catppuccin ]]; then
       echo "Catppuccin themes for Kitty already installed."
       return
     fi
@@ -128,8 +130,9 @@ create_symlinks() {
     ln -s ~/.dotfiles/config/zshrc ~/.zshrc
     ln -s ~/.dotfiles/config/nvim ~/.config/nvim
     ln -s ~/.dotfiles/config/tmux.conf ~/.config/tmux/tmux.conf
-    ln -s ~/.dotfiles/config/ghostty ~/.config/ghostty
-    ln -s ~/.dotfiles/config/kitty ~/.config/kitty
+    # [WSL2] Configs de terminales no usadas en WSL
+    # ln -s ~/.dotfiles/config/ghostty ~/.config/ghostty
+    # ln -s ~/.dotfiles/config/kitty ~/.config/kitty
     ln -s ~/.dotfiles/config/ranger ~/.config/ranger
     ln -s ~/.dotfiles/config/yazi ~/.config/yazi
     ln -s ~/.dotfiles/config/starship.toml ~/.config/starship.toml
