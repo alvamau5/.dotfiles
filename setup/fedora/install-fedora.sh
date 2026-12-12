@@ -22,16 +22,17 @@ enable_third_party_repos() {
     sudo dnf group upgrade -y core
     sudo dnf4 group install -y core
 
-    # Remove the limited Fedora repo
-    flatpak remote-delete fedora --force 2>/dev/null || true
+    # [WSL2] Flatpak/Flathub solo se usaba para GNOME Extension Manager; no hay GNOME Shell en WSL
+    # # Remove the limited Fedora repo
+    # flatpak remote-delete fedora --force 2>/dev/null || true
 
-    # Enable Flathub repository
-    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-    flatpak update --appstream -y --noninteractive
+    # # Enable Flathub repository
+    # flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    # flatpak update --appstream -y --noninteractive
 
-    # Install Extensions flatpak
-    echo "Installing GNOME Extensions flatpak..."
-    flatpak install -y flathub com.mattjakeman.ExtensionManager
+    # # Install Extensions flatpak
+    # echo "Installing GNOME Extensions flatpak..."
+    # flatpak install -y flathub com.mattjakeman.ExtensionManager
 
     echo "Third-party repositories enabled."
 }
@@ -52,22 +53,26 @@ install_fedora_packages() {
     # Install archive tools
     sudo dnf install -y unrar
 
-    #Install Ghostty terminal emulator
-    sudo dnf copr enable -y scottames/ghostty
-    sudo dnf install -y ghostty
+    # [WSL2] Terminal no usada en WSL
+    # #Install Ghostty terminal emulator
+    # sudo dnf copr enable -y scottames/ghostty
+    # sudo dnf install -y ghostty
 
-    Install Kitty terminal emulator
-    curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin
-    sudo ln -s ~/.local/kitty.app/bin/kitty /usr/bin/kitty
-    cp ~/.local/kitty.app/share/applications/kitty.desktop ~/.local/share/applications sed -i "s|Icon=kitty|Icon=/home/$USER/.local/kitty.app/share/icons/hicolor/256x256/apps/kitty.png|g" ~/.local/share/applications/kitty.desktop    
+    # [WSL2] Terminal no usada en WSL (incluye symlink y lanzador .desktop)
+    # Install Kitty terminal emulator
+    # curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin
+    # sudo ln -s ~/.local/kitty.app/bin/kitty /usr/bin/kitty
+    # cp ~/.local/kitty.app/share/applications/kitty.desktop ~/.local/share/applications sed -i "s|Icon=kitty|Icon=/home/$USER/.local/kitty.app/share/icons/hicolor/256x256/apps/kitty.png|g" ~/.local/share/applications/kitty.desktop    
 
-    Install Vicinae (file manager)
-    sudo dnf copr enable -y  quadratech188/vicinae
-    sudo dnf install -y vicinae
+    # [WSL2] Vicinae es un lanzador de aplicaciones de escritorio; no aplica en WSL
+    # Install Vicinae (file manager)
+    # sudo dnf copr enable -y  quadratech188/vicinae
+    # sudo dnf install -y vicinae
 
-    # Enable KVM for Android Emulator
-    sudo dnf5 install @virtualization -y
-    sudo usermod -aG kvm $(whoami)
+    # [WSL2] KVM anidado requiere configuración de hardware del lado de Windows
+    # # Enable KVM for Android Emulator
+    # sudo dnf5 install @virtualization -y
+    # sudo usermod -aG kvm $(whoami)
 
     # Install ranger file manager
     echo "Install Ranger File Manager and Configs..."
@@ -75,7 +80,8 @@ install_fedora_packages() {
     sudo dnf install -y w3m w3m-img
 }
 
-Install GPU drivers
+# [WSL2] Función conservada pero no se llama en WSL (drivers los provee Windows en /usr/lib/wsl/lib)
+# Install GPU drivers
 install_gpu_drivers() {
    echo "Detecting GPU and installing appropriate drivers..."
 
@@ -132,7 +138,9 @@ install_multimedia() {
     sudo dnf swap -y 'ffmpeg-free' 'ffmpeg' --allowerasing                                                   # Switch to full FFMPEG
     sudo dnf upgrade -y @multimedia --setopt="install_weak_deps=False" --exclude=PackageKit-gstreamer-plugin # Installs gstreamer components. Required if you use Gnome Videos and other dependent applications
     sudo dnf group install -y sound-and-video                                                                # Installs useful Sound and Video complementary packages
-    sudo dnf install -y ffmpeg-libs libva libva-utils
+    sudo dnf install -y ffmpeg-libs
+    # [WSL2] VA-API usa la GPU directamente; en WSL la aceleración la gestiona Windows
+    # sudo dnf install -y libva libva-utils
     sudo dnf install -y openh264 gstreamer1-plugin-openh264 mozilla-openh264
     sudo dnf config-manager setopt fedora-cisco-openh264.enabled=1
 
@@ -201,16 +209,19 @@ setup_fedora() {
     suppress_login_message
 
     # Set hostname
-    set_hostname
+    # [WSL2] El hostname en WSL se define en /etc/wsl.conf; hostnamectl no aplica
+    # set_hostname
 
     # Prompt for Git details
     prompt_for_git_config
 
     # Configure DNS servers
-    configure_dns
+    # [WSL2] WSL genera /etc/resolv.conf; reiniciar systemd-resolved puede dejar sin red
+    # configure_dns
 
     # Update firmware
-    update_firmware
+    # [WSL2] fwupd no tiene acceso al firmware real desde WSL
+    # update_firmware
 
     # Enable third-party repositories
     enable_third_party_repos
@@ -225,13 +236,16 @@ setup_fedora() {
     install_multimedia
 
     # Install GPU drivers
-    install_gpu_drivers
+    # [WSL2] WSL usa los drivers GPU de Windows; akmod-nvidia no puede cargarse en el kernel de WSL
+    # install_gpu_drivers
 
     # Configure system services
-    configure_services
+    # [WSL2] NetworkManager no existe en WSL
+    # configure_services
 
     #Configure lid switch for clamshell mode
-    configure_lid_switch
+    # [WSL2] No hay tapa de portátil en WSL
+    # configure_lid_switch
 
     # Install Homebrew and packages (before changing shell)
     install_brew
